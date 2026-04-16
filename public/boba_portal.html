@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boba Management Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pearl: #FAF8F5;
+    --foam:  #F2EDE7;
+    --milk:  #E8DFD4;
+    --tapioca: #C4A882;
+    --taro:  #7B5EA7;
+    --taro-light: #EDE5F5;
+    --taro-dark:  #4A2D7F;
+    --brown-sugar: #7A4B1E;
+    --brown-sugar-light: #F5EAD9;
+    --matcha: #4D7C4A;
+    --matcha-light: #E5F0E4;
+    --danger: #C0392B;
+    --danger-light: #FDECEA;
+    --warn-light: #FEF8E7;
+    --warn: #C07B1E;
+    --text-primary: #1A1208;
+    --text-secondary: #6B5740;
+    --text-muted: #A08060;
+    --border: rgba(122,75,30,0.12);
+    --shadow: 0 2px 12px rgba(122,75,30,0.08);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--pearl);
+    color: var(--text-primary);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    position: fixed; top: 0; left: 0;
+    width: 220px; height: 100vh;
+    background: var(--brown-sugar);
+    display: flex; flex-direction: column;
+    padding: 0;
+    z-index: 100;
+  }
+  .sidebar-logo {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .sidebar-logo h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: #FAF0E0;
+    line-height: 1.1;
+  }
+  .sidebar-logo p {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.1em;
+    color: rgba(250,240,224,0.55);
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+  .nav { padding: 16px 12px; flex: 1; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    color: rgba(250,240,224,0.65);
+    font-size: 13px;
+    font-weight: 400;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    border: none; background: none; width: 100%; text-align: left;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: #FAF0E0; }
+  .nav-item.active { background: rgba(255,255,255,0.15); color: #FAF0E0; font-weight: 500; }
+  .nav-icon { width: 18px; height: 18px; flex-shrink: 0; }
+
+  .sidebar-footer {
+    padding: 14px 20px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-size: 11px;
+    color: rgba(250,240,224,0.4);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* ── MAIN ── */
+  .main { margin-left: 220px; padding: 28px 32px; min-height: 100vh; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header { margin-bottom: 28px; }
+  .page-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px; font-weight: 400;
+    color: var(--brown-sugar);
+    line-height: 1;
+  }
+  .page-header p { color: var(--text-secondary); margin-top: 6px; font-size: 13px; }
+
+  /* ── METRIC CARDS ── */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .metric-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .metric-card .label {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+  .metric-card .value {
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1;
+  }
+  .metric-card .sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 5px;
+  }
+  .metric-card.taro   { border-left: 3px solid var(--taro); }
+  .metric-card.brown  { border-left: 3px solid var(--brown-sugar); }
+  .metric-card.matcha { border-left: 3px solid var(--matcha); }
+  .metric-card.warn   { border-left: 3px solid var(--warn); }
+
+  /* ── CARD ── */
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px; font-weight: 400;
+    color: var(--brown-sugar);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    background: var(--brown-sugar-light);
+    color: var(--brown-sugar);
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── TABLE ── */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .data-table td {
+    padding: 11px 12px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(122,75,30,0.06);
+    color: var(--text-primary);
+    vertical-align: middle;
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--foam); }
+
+  .pill {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.02em;
+  }
+  .pill-danger  { background: var(--danger-light);       color: var(--danger); }
+  .pill-warn    { background: var(--warn-light);         color: var(--warn); }
+  .pill-success { background: var(--matcha-light);       color: var(--matcha); }
+  .pill-taro    { background: var(--taro-light);         color: var(--taro-dark); }
+  .pill-brown   { background: var(--brown-sugar-light);  color: var(--brown-sugar); }
+
+  /* ── FORM ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  input, select, textarea {
+    background: var(--foam);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--tapioca);
+    background: white;
+  }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* ── ORDER ITEMS ── */
+  .order-items-list { margin-bottom: 14px; }
+  .order-item-row {
+    display: grid;
+    grid-template-columns: 1fr 80px 36px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .remove-btn {
+    background: var(--danger-light);
+    color: var(--danger);
+    border: none;
+    border-radius: var(--radius-sm);
+    width: 32px; height: 32px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .remove-btn:hover { background: #f5c6c3; }
+
+  .btn {
+    padding: 10px 20px;
+    border-radius: var(--radius-sm);
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--brown-sugar);
+    color: #FAF0E0;
+  }
+  .btn-primary:hover { background: #6a3d15; }
+  .btn-secondary {
+    background: var(--brown-sugar-light);
+    color: var(--brown-sugar);
+    border: 1px solid rgba(122,75,30,0.2);
+  }
+  .btn-secondary:hover { background: var(--milk); }
+  .btn-danger {
+    background: var(--danger-light);
+    color: var(--danger);
+    border: 1px solid rgba(192,57,43,0.2);
+  }
+
+  .form-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+  /* ── RECEIPT ── */
+  .receipt {
+    background: var(--foam);
+    border: 1px dashed var(--tapioca);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-top: 20px;
+    display: none;
+  }
+  .receipt.visible { display: block; }
+  .receipt h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px; font-weight: 400;
+    color: var(--brown-sugar);
+    margin-bottom: 12px;
+  }
+  .receipt-row {
+    display: flex; justify-content: space-between;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(122,75,30,0.1);
+    font-size: 13px;
+  }
+  .receipt-row:last-child { border-bottom: none; }
+  .receipt-total {
+    display: flex; justify-content: space-between;
+    padding: 10px 0 0;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--brown-sugar);
+  }
+
+  /* ── 2-COL LAYOUT ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+  /* ── STARS ── */
+  .stars { color: var(--tapioca); font-size: 14px; letter-spacing: 2px; }
+  .stars .filled { color: #D4860F; }
+
+  /* ── BAR ── */
+  .rev-bar-wrap { margin-top: 4px; }
+  .rev-bar {
+    height: 6px;
+    background: var(--brown-sugar-light);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .rev-bar-fill {
+    height: 100%;
+    background: var(--brown-sugar);
+    border-radius: 3px;
+    transition: width 0.6s ease;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    background: var(--matcha);
+    color: white;
+    padding: 12px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 9999;
+    box-shadow: var(--shadow);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── RESPONSIVE helpers ── */
+  @media (max-width: 900px) {
+    .sidebar { width: 60px; }
+    .sidebar-logo h1, .sidebar-logo p, .nav-item span { display: none; }
+    .main { margin-left: 60px; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>Boba<br>Portal</h1>
+    <p>Franchise OS</p>
+  </div>
+  <nav class="nav">
+    <button class="nav-item active" onclick="showPage('dashboard', this)">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="2" y="2" width="7" height="7" rx="1.5"/><rect x="11" y="2" width="7" height="7" rx="1.5"/>
+        <rect x="2" y="11" width="7" height="7" rx="1.5"/><rect x="11" y="11" width="7" height="7" rx="1.5"/>
+      </svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-item" onclick="showPage('new-order', this)">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M10 4v12M4 10h12"/>
+      </svg>
+      <span>New Order</span>
+    </button>
+    <button class="nav-item" onclick="showPage('revenue', this)">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <polyline points="3 14 7 9 11 12 17 5"/><line x1="3" y1="17" x2="17" y2="17"/>
+      </svg>
+      <span>Revenue</span>
+    </button>
+    <button class="nav-item" onclick="showPage('inventory', this)">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="3" y="5" width="14" height="11" rx="1.5"/>
+        <path d="M7 5V3h6v2"/>
+        <line x1="7" y1="10" x2="13" y2="10"/>
+        <line x1="7" y1="13" x2="11" y2="13"/>
+      </svg>
+      <span>Inventory</span>
+    </button>
+    <button class="nav-item" onclick="showPage('feedback', this)">
+      <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M3 5a2 2 0 012-2h10a2 2 0 012 2v7a2 2 0 01-2 2h-3l-3 3-1-3H5a2 2 0 01-2-2V5z"/>
+      </svg>
+      <span>Feedback</span>
+    </button>
+  </nav>
+  <div class="sidebar-footer">v2.0 · 2026</div>
+</aside>
+
+<main class="main">
+
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <h2>Good morning ☀</h2>
+      <p>Here's what's happening across your franchise network today.</p>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card brown">
+        <div class="label">Total Orders</div>
+        <div class="value" id="m-orders">—</div>
+        <div class="sub">across 5 locations</div>
+      </div>
+      <div class="metric-card taro">
+        <div class="label">Net Revenue</div>
+        <div class="value">₹<span id="m-revenue">—</span></div>
+        <div class="sub">today's total</div>
+      </div>
+      <div class="metric-card warn">
+        <div class="label">Low Stock Alerts</div>
+        <div class="value" id="m-stock">—</div>
+        <div class="sub">ingredients &lt; 50 units</div>
+      </div>
+      <div class="metric-card matcha">
+        <div class="label">Avg Rating</div>
+        <div class="value"><span id="m-rating">—</span><span style="font-size:14px;font-weight:400;color:var(--text-muted)"> / 5</span></div>
+        <div class="sub" id="m-review-count">loading…</div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Top Products <span class="badge">by volume</span></div>
+        <table class="data-table">
+          <thead><tr><th>Product</th><th>Category</th><th>Units</th><th>Revenue</th></tr></thead>
+          <tbody id="top-products-tbody">
+            <tr><td colspan="4" style="color:var(--text-muted);text-align:center;padding:20px;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recent Orders <span class="badge">latest</span></div>
+        <table class="data-table">
+          <thead><tr><th>#</th><th>Customer</th><th>Location</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody id="recent-orders-tbody">
+            <tr><td colspan="5" style="color:var(--text-muted);text-align:center;padding:20px;">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-new-order">
+    <div class="page-header">
+      <h2>New Order</h2>
+      <p>Staff form — place a customer order and generate a receipt.</p>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="card-title">Customer &amp; Franchise Details</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Customer Name</label>
+              <input type="text" id="cust-name" placeholder="e.g. Aisha Khan">
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label>
+              <input type="tel" id="cust-phone" placeholder="e.g. 9001122334">
+            </div>
+            <div class="form-group">
+              <label>Franchise Location</label>
+              <select id="franchise-sel">
+                <option value="">-- Select Location --</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Payment Method</label>
+              <select id="payment-sel">
+                <option>UPI</option>
+                <option>Cash</option>
+                <option>Card</option>
+                <option>Net Banking</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Apply Offer (optional)</label>
+              <select id="offer-sel">
+                <option value="">No Offer</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Order Items</div>
+          <div class="order-items-list" id="items-container">
+            </div>
+          <button class="btn btn-secondary" onclick="addItem()" style="width:100%;margin-top:4px;">+ Add Item</button>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-secondary" onclick="clearOrder()">Clear</button>
+          <button class="btn btn-primary" onclick="placeOrder()">Place Order →</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="card" id="receipt-card" style="display:none;">
+          <div class="card-title">Order Receipt</div>
+          <div class="receipt visible" id="receipt-box">
+            <h3 id="r-store">Boba Portal</h3>
+            <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text-muted);margin-bottom:14px;" id="r-meta"></div>
+            <div id="r-items"></div>
+            <div style="border-top:1px dashed var(--tapioca);margin:10px 0;"></div>
+            <div class="receipt-row"><span>Subtotal</span><span id="r-subtotal"></span></div>
+            <div class="receipt-row" id="r-disc-row"><span id="r-disc-label">Discount</span><span id="r-disc"></span></div>
+            <div class="receipt-total"><span>Total</span><span id="r-total"></span></div>
+            <div style="margin-top:16px;font-size:11px;text-align:center;color:var(--text-muted);font-family:'DM Mono',monospace;">Thank you for choosing Boba! 🧋</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Order History <span class="badge">this session</span></div>
+          <table class="data-table" id="order-hist-table">
+            <thead><tr><th>#</th><th>Customer</th><th>Location</th><th>Total</th><th>Payment</th></tr></thead>
+            <tbody id="order-hist-body">
+              <tr><td colspan="5" style="color:var(--text-muted);text-align:center;padding:20px;">No orders yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-revenue">
+    <div class="page-header">
+      <h2>Revenue Analytics</h2>
+      <p>Total revenue and order volume per franchise location.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Revenue by Franchise <span class="badge">Query Q1</span></div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Location</th><th>Orders</th>
+            <th>Gross Revenue</th><th>Net Revenue</th><th>Share</th>
+          </tr>
+        </thead>
+        <tbody id="revenue-tbody">
+          <tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:20px;">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Top Products Breakdown</div>
+      <table class="data-table">
+        <thead><tr><th>Product</th><th>Category</th><th>Units Sold</th><th>Total Revenue</th></tr></thead>
+        <tbody id="top-products-revenue-tbody">
+          <tr><td colspan="4" style="color:var(--text-muted);text-align:center;padding:20px;">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="page" id="page-inventory">
+    <div class="page-header">
+      <h2>Inventory Management</h2>
+      <p>Franchises with low ingredient stock — Query Q2 results.</p>
+    </div>
+
+    <div class="metrics-grid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="metric-card warn"><div class="label">Critical (&lt;10)</div><div class="value" id="inv-critical">—</div></div>
+      <div class="metric-card warn"><div class="label">Low (10–30)</div><div class="value" id="inv-low">—</div></div>
+      <div class="metric-card brown"><div class="label">Reorder Soon (30–50)</div><div class="value" id="inv-reorder">—</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Low Stock Alerts <span class="badge">stock &lt; 50</span></div>
+      <table class="data-table" id="inv-table">
+        <thead><tr><th>Franchise</th><th>Ingredient</th><th>Unit</th><th>Stock</th><th>Status</th></tr></thead>
+        <tbody id="inv-tbody">
+          <tr><td colspan="5" style="color:var(--text-muted);text-align:center;padding:20px;">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="page" id="page-feedback">
+    <div class="page-header">
+      <h2>Customer Feedback</h2>
+      <p>Average ratings per franchise — Query Q4 results.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Feedback Summary by Franchise <span class="badge">Query Q4</span></div>
+      <table class="data-table">
+        <thead><tr><th>Franchise</th><th>Reviews</th><th>Avg Rating</th><th>Min</th><th>Max</th><th>Score</th></tr></thead>
+        <tbody id="fb-tbody">
+          <tr><td colspan="6" style="color:var(--text-muted);text-align:center;padding:20px;">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────────
+//  STATE  (no hardcoded data — everything fetched from the Express API)
+// ─────────────────────────────────────────────────────────────────────────────
+let products   = [];   
+let franchises = [];   
+let offers     = [];   
+const sessionOrders = [];
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  NAVIGATION (UPDATED to fetch fresh data on every click!)
+// ─────────────────────────────────────────────────────────────────────────────
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+
+  // Dynamically refresh the page data so it's never stale!
+  if (id === 'dashboard') loadDashboard();
+  else if (id === 'revenue') loadRevenue();
+  else if (id === 'inventory') loadInventory();
+  else if (id === 'feedback') loadFeedback();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  TOAST
+// ─────────────────────────────────────────────────────────────────────────────
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isError ? 'var(--danger)' : 'var(--matcha)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  CATEGORY → pill class
+// ─────────────────────────────────────────────────────────────────────────────
+function categoryPill(cat) {
+  const map = {
+    'Milk Tea': 'pill-taro', 'Fruit Tea': 'pill-warn',
+    'Specialty': 'pill-brown', 'Latte': 'pill-success', 'Slush': 'pill-warn',
+  };
+  return map[cat] || 'pill-taro';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  DASHBOARD  — /api/stats, /api/products/top, /api/orders/recent
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const [stats, topProds, recentOrders] = await Promise.all([
+      fetch('/api/stats').then(r => r.json()),
+      fetch('/api/products/top').then(r => r.json()),
+      fetch('/api/orders/recent').then(r => r.json()),
+    ]);
+
+    // Metric cards
+    document.getElementById('m-orders').textContent  = stats.totalOrders;
+    document.getElementById('m-revenue').textContent = Number(stats.totalRevenue).toLocaleString('en-IN');
+    document.getElementById('m-stock').textContent   = stats.lowStockItems;
+    document.getElementById('m-rating').textContent  = stats.avgRating.toFixed(1);
+    document.getElementById('m-review-count').textContent = `from ${stats.reviewCount} reviews`;
+
+    // Top products table
+    document.getElementById('top-products-tbody').innerHTML = topProds.map(p => `
+      <tr>
+        <td>${p.p_name}</td>
+        <td><span class="pill ${categoryPill(p.category)}">${p.category}</span></td>
+        <td>${p.total_units_sold}</td>
+        <td>₹${Number(p.total_revenue).toLocaleString('en-IN')}</td>
+      </tr>`).join('');
+
+    // Recent orders table
+    document.getElementById('recent-orders-tbody').innerHTML = recentOrders.map(o => `
+      <tr>
+        <td>#${1000 + o.order_id}</td>
+        <td>${o.customer_name}</td>
+        <td>${o.franchise_location.split('–')[1]?.trim() || o.franchise_location}</td>
+        <td>₹${Number(o.total_amount).toLocaleString('en-IN')}</td>
+        <td><span class="pill pill-success">Paid</span></td>
+      </tr>`).join('');
+
+  } catch (err) {
+    console.error('Dashboard load error:', err);
+    showToast('Failed to load dashboard data.', true);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  REVENUE PAGE  — /api/revenue  &  /api/products/top
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadRevenue() {
+  try {
+    const [revData, topProds] = await Promise.all([
+      fetch('/api/revenue').then(r => r.json()),
+      fetch('/api/products/top').then(r => r.json()),
+    ]);
+
+    const totalNet = revData.reduce((s, r) => s + r.net_revenue_after_discounts, 0);
+    const maxNet   = Math.max(1, ...revData.map(r => r.net_revenue_after_discounts));
+
+    document.getElementById('revenue-tbody').innerHTML = revData.map(r => {
+      const pct  = totalNet ? Math.round(r.net_revenue_after_discounts / totalNet * 100) : 0;
+      const barW = maxNet   ? Math.round(r.net_revenue_after_discounts / maxNet  * 100) : 0;
+      return `<tr>
+        <td>${r.franchise_id}</td>
+        <td>${r.franchise_location}</td>
+        <td>${r.total_orders}</td>
+        <td>₹${Number(r.gross_revenue).toLocaleString('en-IN')}</td>
+        <td>₹${Number(r.net_revenue_after_discounts).toLocaleString('en-IN')}</td>
+        <td style="min-width:100px;">
+          <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text-muted);margin-bottom:3px;">${pct}%</div>
+          <div class="rev-bar"><div class="rev-bar-fill" style="width:${barW}%"></div></div>
+        </td>
+      </tr>`;
+    }).join('');
+
+    document.getElementById('top-products-revenue-tbody').innerHTML = topProds.map(p => `
+      <tr>
+        <td>${p.p_name}</td>
+        <td><span class="pill ${categoryPill(p.category)}">${p.category}</span></td>
+        <td>${p.total_units_sold}</td>
+        <td>₹${Number(p.total_revenue).toLocaleString('en-IN')}</td>
+      </tr>`).join('');
+
+  } catch (err) {
+    console.error('Revenue load error:', err);
+    showToast('Failed to load revenue data.', true);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  INVENTORY PAGE  — /api/inventory/low-stock
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadInventory() {
+  try {
+    const invData = await fetch('/api/inventory/low-stock').then(r => r.json());
+
+    let critical = 0, low = 0, reorder = 0;
+    invData.forEach(r => {
+      if (r.stock_status === 'CRITICAL')     critical++;
+      else if (r.stock_status === 'LOW')     low++;
+      else                                   reorder++;
+    });
+    document.getElementById('inv-critical').textContent = critical;
+    document.getElementById('inv-low').textContent      = low;
+    document.getElementById('inv-reorder').textContent  = reorder;
+
+    document.getElementById('inv-tbody').innerHTML = invData.map(r => {
+      const cls   = r.stock_status === 'CRITICAL' ? 'pill-danger' : r.stock_status === 'LOW' ? 'pill-warn' : 'pill-taro';
+      return `<tr>
+        <td>${r.franchise_location}</td>
+        <td>${r.ingredient_name}</td>
+        <td>${r.unit}</td>
+        <td><strong>${r.current_stock}</strong></td>
+        <td><span class="pill ${cls}">${r.stock_status}</span></td>
+      </tr>`;
+    }).join('');
+
+  } catch (err) {
+    console.error('Inventory load error:', err);
+    showToast('Failed to load inventory data.', true);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  FEEDBACK PAGE  — /api/feedback/summary
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadFeedback() {
+  try {
+    const fbData = await fetch('/api/feedback/summary').then(r => r.json());
+
+    document.getElementById('fb-tbody').innerHTML = fbData.map(f => {
+      const avg   = parseFloat(f.avg_rating) || 0;
+      const stars = Array.from({ length: 5 }, (_, i) =>
+        i < Math.round(avg) ? '<span class="filled">★</span>' : '★'
+      ).join('');
+      const scoreClass = avg >= 4.5 ? 'pill-success' : avg >= 3.5 ? 'pill-taro' : 'pill-warn';
+      const scoreLabel = avg >= 4.5 ? 'Excellent'    : avg >= 3.5 ? 'Good'       : 'Average';
+      return `<tr>
+        <td>${f.franchise_location}</td>
+        <td>${f.total_feedback}</td>
+        <td><span class="stars">${stars}</span> ${avg.toFixed(1)}</td>
+        <td>${f.min_rating ?? '—'}</td>
+        <td>${f.max_rating ?? '—'}</td>
+        <td><span class="pill ${scoreClass}">${scoreLabel}</span></td>
+      </tr>`;
+    }).join('');
+
+  } catch (err) {
+    console.error('Feedback load error:', err);
+    showToast('Failed to load feedback data.', true);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  NEW ORDER FORM  — populate dropdowns from API
+// ─────────────────────────────────────────────────────────────────────────────
+async function loadFormData() {
+  try {
+    [products, franchises, offers] = await Promise.all([
+      fetch('/api/products').then(r => r.json()),
+      fetch('/api/franchises').then(r => r.json()),
+      fetch('/api/offers').then(r => r.json()),
+    ]);
+
+    // Franchise dropdown
+    const fSel = document.getElementById('franchise-sel');
+    fSel.innerHTML = '<option value="">-- Select Location --</option>' +
+      franchises.map(f => `<option value="${f.franchise_id}">${f.location}</option>`).join('');
+
+    // Offer dropdown
+    const oSel = document.getElementById('offer-sel');
+    oSel.innerHTML = '<option value="">No Offer</option>' +
+      offers.map(o => `<option value="${o.offer_id}" data-pct="${o.discount_percent}">${o.offer_name} (${o.discount_percent}% off)</option>`).join('');
+
+    // Seed first item row
+    addItem();
+
+  } catch (err) {
+    console.error('Form data load error:', err);
+    showToast('Failed to load form options.', true);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  ORDER ITEM ROWS
+// ─────────────────────────────────────────────────────────────────────────────
+function buildProductOptions() {
+  return '<option value="">-- Select Product --</option>' +
+    products.map(p =>
+      `<option value="${p.product_id}" data-price="${p.base_price}">${p.p_name} — ₹${p.base_price}</option>`
+    ).join('');
+}
+
+function addItem() {
+  const container = document.getElementById('items-container');
+  const row = document.createElement('div');
+  row.className = 'order-item-row';
+  row.innerHTML = `
+    <select class="product-sel">${buildProductOptions()}</select>
+    <input type="number" class="qty-input" value="1" min="1" max="10">
+    <button class="remove-btn" onclick="removeItem(this)">×</button>
+  `;
+  container.appendChild(row);
+}
+
+function removeItem(btn) {
+  const rows = document.querySelectorAll('.order-item-row');
+  if (rows.length > 1) btn.closest('.order-item-row').remove();
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  PLACE ORDER  — POST /api/orders
+// ─────────────────────────────────────────────────────────────────────────────
+async function placeOrder() {
+  const custName  = document.getElementById('cust-name').value.trim();
+  const custPhone = document.getElementById('cust-phone').value.trim();
+  const fid       = parseInt(document.getElementById('franchise-sel').value);
+  const payment   = document.getElementById('payment-sel').value;
+
+  const offerSel      = document.getElementById('offer-sel');
+  const offerId       = offerSel.value ? parseInt(offerSel.value) : null;
+  const discPct       = offerId
+    ? parseFloat(offerSel.selectedOptions[0].dataset.pct || '0')
+    : 0;
+
+  if (!custName || !custPhone || !fid) {
+    showToast('Please fill customer details and select a location.', true);
+    return;
+  }
+
+  const rows = document.querySelectorAll('.order-item-row');
+  const items = [];
+  rows.forEach(r => {
+    const sel = r.querySelector('.product-sel');
+    const qty = parseInt(r.querySelector('.qty-input').value) || 1;
+    if (sel.value) items.push({ productId: parseInt(sel.value), quantity: qty });
+  });
+
+  if (!items.length) {
+    showToast('Please add at least one product.', true);
+    return;
+  }
+
+  const priceMap = Object.fromEntries(products.map(p => [p.product_id, parseFloat(p.base_price)]));
+  const subtotal  = items.reduce((s, i) => s + priceMap[i.productId] * i.quantity, 0);
+  const discAmt   = Math.round(subtotal * discPct / 100);
+  const total     = subtotal - discAmt;
+
+  try {
+    const res  = await fetch('/api/orders', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ customerName: custName, customerPhone: custPhone,
+                                franchiseId: fid, paymentMethod: payment,
+                                offerId, discountPercent: discPct, items }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      showToast(err.error || 'Order failed.', true);
+      return;
+    }
+
+    const data       = await res.json();
+    const orderNum   = data.orderNumber;
+    const locName    = franchises.find(f => f.franchise_id === fid)?.location || '';
+    const now        = new Date().toLocaleString('en-IN');
+
+    document.getElementById('r-store').textContent = locName;
+    document.getElementById('r-meta').textContent  = `Order ${orderNum}  ·  ${now}  ·  ${payment}`;
+
+    document.getElementById('r-items').innerHTML = items.map(i => {
+      const name  = products.find(p => p.product_id === i.productId)?.p_name || 'Item';
+      const price = priceMap[i.productId] * i.quantity;
+      return `<div class="receipt-row"><span>${name} × ${i.quantity}</span><span>₹${price}</span></div>`;
+    }).join('');
+
+    document.getElementById('r-subtotal').textContent = '₹' + subtotal;
+    const discRow = document.getElementById('r-disc-row');
+    if (discPct > 0) {
+      discRow.style.display = 'flex';
+      document.getElementById('r-disc-label').textContent = `Discount (${discPct}%)`;
+      document.getElementById('r-disc').textContent       = '−₹' + discAmt;
+    } else {
+      discRow.style.display = 'none';
+    }
+    document.getElementById('r-total').textContent = '₹' + total;
+    document.getElementById('receipt-card').style.display = 'block';
+
+    sessionOrders.push({ num: orderNum, cust: custName, loc: locName, total, payment });
+    const tbody = document.getElementById('order-hist-body');
+    tbody.innerHTML = sessionOrders.slice().reverse().map(o =>
+      `<tr><td>${o.num}</td><td>${o.cust}</td>
+           <td>${o.loc.split('–')[1]?.trim() || o.loc}</td>
+           <td>₹${o.total}</td><td>${o.payment}</td></tr>`
+    ).join('');
+
+    // Only update Dashboard manually since we are currently on the New Order page. 
+    // The Revenue and Feedback tabs will update themselves when clicked!
+    loadDashboard();
+
+    showToast(`Order ${orderNum} placed successfully!`);
+
+  } catch (err) {
+    console.error('Place order error:', err);
+    showToast('Network error — could not place order.', true);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  CLEAR ORDER FORM
+// ─────────────────────────────────────────────────────────────────────────────
+function clearOrder() {
+  document.getElementById('cust-name').value  = '';
+  document.getElementById('cust-phone').value = '';
+  document.getElementById('franchise-sel').value = '';
+  document.getElementById('offer-sel').value     = '';
+  const container = document.getElementById('items-container');
+  container.innerHTML = '';
+  addItem();
+  document.getElementById('receipt-card').style.display = 'none';
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  INIT — load all data on DOMContentLoaded
+// ─────────────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  loadDashboard();
+  loadRevenue();
+  loadInventory();
+  loadFeedback();
+  loadFormData();
+});
+</script>
+</body>
+</html>
